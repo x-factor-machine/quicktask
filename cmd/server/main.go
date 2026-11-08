@@ -23,6 +23,11 @@ func main() {
 
 	cfg := config.LoadConfig()
 
+	publicKey, err := middleware.LoadRSAPublicKey(cfg.JWTPublicKeyPath)
+	if err != nil {
+		log.Fatalf("❌ Failed to load JWT public key: %v", err)
+	}
+
 	client, db, err := database.ConnectMongoDB(cfg.MongoURI, cfg.MongoDB)
 	if err != nil {
 		log.Fatalf("❌ Failed to connect to MongoDB: %v", err)
@@ -52,7 +57,11 @@ func main() {
 	}))
 
 	r.Group(func(protected chi.Router) {
-		protected.Use(middleware.JWTAuth(cfg.JWTSecret))
+		protected.Use(middleware.JWTAuth(middleware.JWTConfig{
+			PublicKey: publicKey,
+			Issuer:    cfg.JWTIssuer,
+			Audience:  cfg.JWTAudience,
+		}))
 		protected.Post("/v1/users", userHandler)
 	})
 

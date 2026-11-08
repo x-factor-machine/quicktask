@@ -14,7 +14,8 @@ Argo CD y el tooling de KIND) vive en repos separados —ver
 
 | Repo | Rol |
 |---|---|
-| **`quicktask`** (este repo) | Aplicación: API Go + MongoDB, JWT, `/health` y `/ready`. |
+| **`quicktask`** (este repo) | Aplicación: API Go + MongoDB, valida JWT, `/health` y `/ready`. |
+| [`quicktask-auth`](https://github.com/slashispy/quicktask-auth) | Emisor de JWT (Quarkus, client credentials, RS256). |
 | [`helm-chart-generic-app`](https://github.com/slashispy/helm-chart-generic-app) | Helm chart genérico y reutilizable (**cómo** se despliega). |
 | [`gitops-app-values`](https://github.com/slashispy/gitops-app-values) | Values por aplicación (**qué** se despliega). |
 | [`gitops-argocd-apps`](https://github.com/slashispy/gitops-argocd-apps) | App of Apps + ApplicationSet de Argo CD (**quién** reconcilia). |
@@ -27,7 +28,7 @@ Argo CD y el tooling de KIND) vive en repos separados —ver
 - **Go 1.25**
 - [chi](https://github.com/go-chi/chi) como router HTTP
 - **MongoDB** como almacenamiento (driver oficial)
-- **JWT** (`golang-jwt/v5`) para autenticación
+- **JWT RS256** (`golang-jwt/v5`): valida tokens emitidos por [`quicktask-auth`](https://github.com/slashispy/quicktask-auth)
 - **bcrypt** para el hashing de contraseñas
 - Imagen final [distroless](https://github.com/GoogleContainerTools/distroless)
 
@@ -55,7 +56,7 @@ dobles de prueba y cambiar el almacenamiento sin tocar el dominio.
 |--------|--------------|------|----------------------------------------------|
 | GET    | `/health`    | No   | Liveness. Responde `200 {"status":"ok"}`.    |
 | GET    | `/ready`     | No   | Readiness. Hace ping a MongoDB; `503` si falla. |
-| POST   | `/v1/users`  | JWT  | Registra un usuario.                         |
+| POST   | `/v1/users`  | JWT  | Registra un usuario. Requiere `Authorization: Bearer <jwt>`. |
 
 `/health` y `/ready` existen para los probes de Kubernetes: liveness nunca depende de
 dependencias externas; readiness sí verifica MongoDB.
@@ -66,10 +67,26 @@ dependencias externas; readiness sí verifica MongoDB.
 |-----------------|-----------|---------|----------------------------------|
 | `MONGO_URI`     | Sí        | —       | URI de conexión a MongoDB.       |
 | `MONGO_DB_NAME` | Sí        | —       | Nombre de la base de datos.      |
-| `JWT_SECRET`    | Sí        | —       | Secreto para validar los JWT.    |
+| `JWT_PUBLIC_KEY_PATH` | Sí  | —       | Ruta a la clave **pública** RSA (PEM, formato PKIX) con la que se valida la firma. |
+| `JWT_ISSUER`    | Sí        | —       | `iss` esperado en el token.      |
+| `JWT_AUDIENCE`  | Sí        | —       | `aud` esperado en el token.      |
 | `PORT`          | No        | `8080`  | Puerto HTTP del servidor.        |
 
 Las variables requeridas se validan al arrancar: si falta alguna, el proceso termina.
+
+### Autenticación
+
+`quicktask` **no emite** tokens: los emite
+[`quicktask-auth`](https://github.com/slashispy/quicktask-auth) (Quarkus) con su clave
+privada, y aquí solo se valida con la **clave pública**. El middleware exige:
+
+- firma RS256 válida (el algoritmo está fijado: `HS256`, `RS512` o `none` se rechazan),
+- `exp` presente y vigente (con 5 s de tolerancia de reloj),
+- `iss` y `aud` iguales a `JWT_ISSUER` y `JWT_AUDIENCE`,
+- un claim `user_id` de tipo string no vacío.
+
+Cualquier fallo responde `401`. Los casos están cubiertos en
+`internal/middleware/jwt_auth_test.go`.
 
 ## Correr en local
 
@@ -78,7 +95,9 @@ Las variables requeridas se validan al arrancar: si falta alguna, el proceso ter
 ```bash
 export MONGO_URI="mongodb://localhost:27017"
 export MONGO_DB_NAME="quicktask"
-export JWT_SECRET="dev-secret"
+export JWT_PUBLIC_KEY_PATH="/ruta/a/public.pem"   # clave pública de quicktask-auth
+export JWT_ISSUER="http://quicktask-auth"
+export JWT_AUDIENCE="quicktask"
 go run ./cmd/server
 ```
 
@@ -89,7 +108,10 @@ docker build -t quicktask:dev .
 docker run --rm -p 8080:8080 \
   -e MONGO_URI="mongodb://host.docker.internal:27017" \
   -e MONGO_DB_NAME="quicktask" \
-  -e JWT_SECRET="dev-secret" \
+  -e JWT_PUBLIC_KEY_PATH="/keys/public.pem" \
+  -e JWT_ISSUER="http://quicktask-auth" \
+  -e JWT_AUDIENCE="quicktask" \
+  -v /ruta/a/public.pem:/keys/public.pem:ro \
   quicktask:dev
 ```
 
@@ -102,7 +124,9 @@ go test ./...
 ```
 
 Cubren la lógica de dominio (`RegisterUser` con dobles de prueba), el encriptador
-bcrypt, la carga de configuración y los handlers de health/readiness.
+bcrypt, la carga de configuración, los handlers de health/readiness y el
+middleware JWT (token válido, expirado, firma ajena, `iss`/`aud` incorrectos,
+claims ausentes y ataques `alg=none` / HS256 / RS512).
 
 ### Integración con Docker
 

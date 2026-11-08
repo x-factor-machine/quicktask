@@ -17,7 +17,7 @@ Se sigue una variante pragmática de arquitectura limpia / hexagonal:
 - **usecases**: la lógica de dominio (`RegisterUser`). Dependen de **interfaces**
   (`UserRepository`, `PasswordEncrypter`), nunca de MongoDB o bcrypt directamente.
 - **repositories**: contrato (`UserRepository`) + implementación MongoDB.
-- **middleware**: autenticación JWT transversal.
+- **middleware**: validación de JWT RS256 transversal (solo con la clave pública).
 - **models**: entidad de dominio (`User`) y DTO de entrada (`UserDTO`).
 
 Regla de dependencia: el dominio no conoce la infraestructura. Esto hace la lógica
@@ -25,6 +25,18 @@ testeable con dobles de prueba y permite sustituir el almacenamiento sin tocar l
 de uso.
 
 ## Decisiones de diseño
+
+- **Validar, no emitir (RS256 con clave pública).** Originalmente el middleware validaba
+  con un `JWT_SECRET` simétrico (HS256) y no había emisor. Ahora los tokens los emite
+  [`quicktask-auth`](https://github.com/slashispy/quicktask-auth) y esta app solo recibe
+  la clave **pública** (`JWT_PUBLIC_KEY_PATH`). Quien valida ya no puede fabricar tokens.
+  El parser fija el algoritmo (`WithValidMethods(RS256)`): sin eso, un atacante podría
+  firmar un `HS256` usando la propia clave pública como secreto (confusión de algoritmo).
+  También se exigen `exp`, `iss` y `aud`, y un `user_id` string no vacío.
+- **Sin login de usuarios finales (por ahora).** `POST /v1/users` está protegido por JWT,
+  así que un token atado a usuarios ya creados no se podría obtener en un sistema vacío.
+  `quicktask-auth` usa *client credentials* (clientes por configuración), no la colección
+  `users`.
 
 - **Inyección por interfaces.** `UserUseCase` recibe un `UserRepository` y un
   `PasswordEncrypter`. En tests se inyectan fakes; en producción, la implementación
@@ -83,5 +95,8 @@ son los dos requisitos que la hacen "cloud-native" y operables por el circuito.
 
 - Validación de `UserDTO` (hay tags `validate` en el DTO pero aún no se ejecuta un
   validador); sería el siguiente incremento natural.
-- Endpoint de login que emita JWT (hoy el middleware valida tokens pero no hay emisor).
+- Login de usuarios finales: hoy `quicktask-auth` emite tokens a *clientes* (client credentials);
+  emitir tokens por usuario requeriría un bootstrap de usuarios y que el emisor consulte `users`.
+- Obtener la clave pública por JWKS (`/.well-known/jwks.json` de `quicktask-auth`) con caché,
+  en lugar de montarla como archivo; habilitaría la rotación de claves sin redeploy.
 - Métricas/trazas para observabilidad en el cluster.

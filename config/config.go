@@ -6,18 +6,23 @@ import (
 )
 
 type Config struct {
-	MongoURI  string
-	MongoDB   string
-	Port      string
-	JWTSecret string
+	MongoURI string
+	MongoDB  string
+	Port     string
+	// JWT validation: tokens are issued by quicktask-auth (RS256).
+	JWTPublicKeyPath string
+	JWTIssuer        string
+	JWTAudience      string
 }
 
 func LoadConfig() *Config {
 	cfg := &Config{
-		MongoURI:  mustGetEnv("MONGO_URI"),
-		MongoDB:   mustGetEnv("MONGO_DB_NAME"),
-		Port:      getenv("PORT", "8080"),
-		JWTSecret: mustGetEnv("JWT_SECRET"),
+		MongoURI:         mustGetEnv("MONGO_URI"),
+		MongoDB:          mustGetEnv("MONGO_DB_NAME"),
+		Port:             getenv("PORT", "8080"),
+		JWTPublicKeyPath: mustGetEnv("JWT_PUBLIC_KEY_PATH"),
+		JWTIssuer:        mustGetEnv("JWT_ISSUER"),
+		JWTAudience:      mustGetEnv("JWT_AUDIENCE"),
 	}
 	return cfg
 }
