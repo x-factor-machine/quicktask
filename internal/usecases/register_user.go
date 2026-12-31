@@ -3,8 +3,8 @@ package usecases
 import (
 	"fmt"
 
-	"github.com/slashispy/quicktask/internal/models"
-	"github.com/slashispy/quicktask/internal/repositories"
+	"github.com/x-factor-machine/quicktask/internal/models"
+	"github.com/x-factor-machine/quicktask/internal/repositories"
 	"go.mongodb.org/mongo-driver/mongo"
 )
 

@@ -1,6 +1,6 @@
 # quicktask
 
-[![CI](https://github.com/slashispy/quicktask/actions/workflows/ci.yml/badge.svg)](https://github.com/slashispy/quicktask/actions/workflows/ci.yml)
+[![CI](https://github.com/x-factor-machine/quicktask/actions/workflows/ci.yml/badge.svg)](https://github.com/x-factor-machine/quicktask/actions/workflows/ci.yml)
 
 API REST en Go para gestión de usuarios, construida con una arquitectura limpia
 (handlers → casos de uso → repositorios) y pensada para desplegarse en Kubernetes
@@ -15,20 +15,20 @@ Argo CD y el tooling de KIND) vive en repos separados —ver
 | Repo | Rol |
 |---|---|
 | **`quicktask`** (este repo) | Aplicación: API Go + MongoDB, valida JWT, `/health` y `/ready`. |
-| [`quicktask-auth`](https://github.com/slashispy/quicktask-auth) | Emisor de JWT (Quarkus, client credentials, RS256). |
-| [`helm-chart-generic-app`](https://github.com/slashispy/helm-chart-generic-app) | Helm chart genérico y reutilizable (**cómo** se despliega). |
-| [`gitops-app-values`](https://github.com/slashispy/gitops-app-values) | Values por aplicación (**qué** se despliega). |
-| [`gitops-argocd-apps`](https://github.com/slashispy/gitops-argocd-apps) | App of Apps + ApplicationSet de Argo CD (**quién** reconcilia). |
-| [`kind-gitops-utility-belt`](https://github.com/slashispy/kind-gitops-utility-belt) | Bootstrap del cluster KIND, tutorial y sitio del proyecto. |
+| [`quicktask-auth`](https://github.com/x-factor-machine/quicktask-auth) | Emisor de JWT (Quarkus, client credentials, RS256). |
+| [`helm-chart-generic-app`](https://github.com/x-factor-machine/helm-chart-generic-app) | Helm chart genérico y reutilizable (**cómo** se despliega). |
+| [`gitops-app-values`](https://github.com/x-factor-machine/gitops-app-values) | Values por aplicación (**qué** se despliega). |
+| [`gitops-argocd-apps`](https://github.com/x-factor-machine/gitops-argocd-apps) | App of Apps + ApplicationSet de Argo CD (**quién** reconcilia). |
+| [`kind-gitops-utility-belt`](https://github.com/x-factor-machine/kind-gitops-utility-belt) | Bootstrap del cluster KIND, tutorial y sitio del proyecto. |
 
-📖 [Tutorial paso a paso](https://slashispy.github.io/kind-gitops-utility-belt/tutorial) · 🌐 [Sitio del proyecto](https://slashispy.github.io/kind-gitops-utility-belt/)
+📖 [Tutorial paso a paso](https://x-factor-machine.github.io/kind-gitops-utility-belt/tutorial) · 🌐 [Sitio del proyecto](https://x-factor-machine.github.io/kind-gitops-utility-belt/)
 
 ## Stack
 
 - **Go 1.25**
 - [chi](https://github.com/go-chi/chi) como router HTTP
 - **MongoDB** como almacenamiento (driver oficial)
-- **JWT RS256** (`golang-jwt/v5`): valida tokens emitidos por [`quicktask-auth`](https://github.com/slashispy/quicktask-auth)
+- **JWT RS256** (`golang-jwt/v5`): valida tokens emitidos por [`quicktask-auth`](https://github.com/x-factor-machine/quicktask-auth)
 - **bcrypt** para el hashing de contraseñas
 - Imagen final [distroless](https://github.com/GoogleContainerTools/distroless)
 
@@ -77,7 +77,7 @@ Las variables requeridas se validan al arrancar: si falta alguna, el proceso ter
 ### Autenticación
 
 `quicktask` **no emite** tokens: los emite
-[`quicktask-auth`](https://github.com/slashispy/quicktask-auth) (Quarkus) con su clave
+[`quicktask-auth`](https://github.com/x-factor-machine/quicktask-auth) (Quarkus) con su clave
 privada, y aquí solo se valida con la **clave pública**. El middleware exige:
 
 - firma RS256 válida (el algoritmo está fijado: `HS256`, `RS512` o `none` se rechazan),

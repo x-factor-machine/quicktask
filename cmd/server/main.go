@@ -11,12 +11,12 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	"github.com/slashispy/quicktask/config"
-	"github.com/slashispy/quicktask/internal/database"
-	"github.com/slashispy/quicktask/internal/handlers"
-	"github.com/slashispy/quicktask/internal/middleware"
-	"github.com/slashispy/quicktask/internal/repositories"
-	"github.com/slashispy/quicktask/internal/usecases"
+	"github.com/x-factor-machine/quicktask/config"
+	"github.com/x-factor-machine/quicktask/internal/database"
+	"github.com/x-factor-machine/quicktask/internal/handlers"
+	"github.com/x-factor-machine/quicktask/internal/middleware"
+	"github.com/x-factor-machine/quicktask/internal/repositories"
+	"github.com/x-factor-machine/quicktask/internal/usecases"
 )
 
 func main() {

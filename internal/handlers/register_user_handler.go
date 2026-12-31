@@ -4,9 +4,9 @@ import (
 	"encoding/json"
 	"net/http"
 
-	"github.com/slashispy/quicktask/internal/middleware"
-	"github.com/slashispy/quicktask/internal/models"
-	"github.com/slashispy/quicktask/internal/usecases"
+	"github.com/x-factor-machine/quicktask/internal/middleware"
+	"github.com/x-factor-machine/quicktask/internal/models"
+	"github.com/x-factor-machine/quicktask/internal/usecases"
 )
 
 func RegisterUserHandler(uc *usecases.UserUseCase) http.HandlerFunc {

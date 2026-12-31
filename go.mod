@@ -1,4 +1,4 @@
-module github.com/slashispy/quicktask
+module github.com/x-factor-machine/quicktask
 
 go 1.25.0
 

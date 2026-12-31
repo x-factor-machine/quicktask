@@ -3,7 +3,7 @@ package repositories
 import (
 	"context"
 
-	"github.com/slashispy/quicktask/internal/models"
+	"github.com/x-factor-machine/quicktask/internal/models"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
 )

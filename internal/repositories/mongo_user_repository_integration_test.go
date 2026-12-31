@@ -15,9 +15,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/slashispy/quicktask/internal/models"
 	"github.com/testcontainers/testcontainers-go"
 	"github.com/testcontainers/testcontainers-go/wait"
+	"github.com/x-factor-machine/quicktask/internal/models"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 )

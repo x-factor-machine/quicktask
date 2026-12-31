@@ -1,7 +1,7 @@
 package repositories
 
 import (
-	"github.com/slashispy/quicktask/internal/models"
+	"github.com/x-factor-machine/quicktask/internal/models"
 )
 
 type UserRepository interface {

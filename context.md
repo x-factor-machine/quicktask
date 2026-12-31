@@ -28,7 +28,7 @@ de uso.
 
 - **Validar, no emitir (RS256 con clave pública).** Originalmente el middleware validaba
   con un `JWT_SECRET` simétrico (HS256) y no había emisor. Ahora los tokens los emite
-  [`quicktask-auth`](https://github.com/slashispy/quicktask-auth) y esta app solo recibe
+  [`quicktask-auth`](https://github.com/x-factor-machine/quicktask-auth) y esta app solo recibe
   la clave **pública** (`JWT_PUBLIC_KEY_PATH`). Quien valida ya no puede fabricar tokens.
   El parser fija el algoritmo (`WithValidMethods(RS256)`): sin eso, un atacante podría
   firmar un `HS256` usando la propia clave pública como secreto (confusión de algoritmo).

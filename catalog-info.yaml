@@ -1,0 +1,43 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: quicktask
+  title: QuickTask
+  description: Go REST API with MongoDB that registers users and validates JWTs
+  tags: [go, mongodb]
+  annotations:
+    github.com/project-slug: x-factor-machine/quicktask
+    backstage.io/kubernetes-id: quicktask
+spec:
+  type: service
+  lifecycle: experimental
+  owner: user:default/slashispy
+  system: quicktask-gitops
+  providesApis: [quicktask]
+  consumesApis: [quicktask-auth]
+  dependsOn: [resource:default/quicktask-mongodb]
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: quicktask
+  title: QuickTask API
+  description: User registration and health checks
+spec:
+  type: openapi
+  lifecycle: experimental
+  owner: user:default/slashispy
+  system: quicktask-gitops
+  definition:
+    $text: ./openapi.yaml
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: quicktask-mongodb
+  title: QuickTask MongoDB
+  description: MongoDB StatefulSet in the quicktask namespace
+spec:
+  type: database
+  owner: user:default/slashispy
+  system: quicktask-gitops

@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/slashispy/quicktask/internal/models"
+	"github.com/x-factor-machine/quicktask/internal/models"
 	"go.mongodb.org/mongo-driver/mongo"
 )
 

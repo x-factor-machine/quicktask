@@ -1,0 +1,41 @@
+openapi: 3.0.3
+info:
+  title: QuickTask API
+  version: 1.0.0
+servers:
+  - url: http://localhost:9090
+    description: kubectl port-forward to the kind cluster
+paths:
+  /health:
+    get:
+      summary: Liveness
+      responses:
+        '200': { description: The process is running }
+  /ready:
+    get:
+      summary: Readiness, checks MongoDB
+      responses:
+        '200': { description: Ready }
+        '503': { description: MongoDB is not reachable }
+  /v1/users:
+    post:
+      summary: Register a user
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string }
+                email: { type: string }
+                password: { type: string, format: password }
+      responses:
+        '201': { description: User created }
+        '400': { description: Invalid JSON }
+        '401': { description: Missing or invalid token }
+        '500': { description: The user could not be registered }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
